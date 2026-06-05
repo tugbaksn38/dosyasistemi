@@ -1,5 +1,6 @@
 // C:\Users\sifre\Desktop\dosyasistemi\src\app\jpg-to-pdf\page.tsx
 
+
 "use client"
 
 import { useState } from "react"
@@ -9,9 +10,6 @@ export default function JpgToPdfPage() {
   const [loading, setLoading] = useState(false)
   const [progress, setProgress] = useState(0)
 
-  // ==============================
-  // JPG → PDF DÖNÜŞÜM
-  // ==============================
   const handleConvert = () => {
     if (!files.length) return
 
@@ -67,73 +65,80 @@ export default function JpgToPdfPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] mt-8 px-4">
-      <div className="w-full max-w-2xl bg-white/80 shadow-2xl rounded-3xl p-10 border">
+    <div className="container py-5 font-sans">
+      <div className="row justify-content-center">
+        <div className="col-12 col-md-10 col-lg-8">
+          <div className="card shadow-lg border-0 rounded-4 p-4 p-sm-5 bg-white">
+            
+            <h1 className="text-center fw-bold fs-2 mb-2">🖼️ JPG → PDF Dönüştürücü</h1>
+            <p className="text-center text-muted mb-4 pb-2">
+              JPG resimlerinizi tek bir PDF dosyasında birleştirin
+            </p>
 
-        <h1 className="text-4xl font-bold text-center mb-8">
-          JPG → PDF Dönüştürme
-        </h1>
+            {/* DOSYA SEÇME ALANI */}
+            <label 
+              className="d-flex flex-column align-items-center justify-content-center border border-2 border-dashed rounded-4 p-5 cursor-pointer bg-light border-secondary border-opacity-25"
+              style={{ cursor: "pointer", minHeight: "180px" }}
+            >
+              <div className="bg-info bg-opacity-10 text-info rounded-circle p-3 mb-3">
+                <span className="fs-2">🖼️</span>
+              </div>
+              <span className="fs-5 fw-semibold text-dark">JPG dosyalarını yükle</span>
+              <span className="text-muted small mt-1">(.jpg veya .jpeg formatında)</span>
+              <input
+                type="file"
+                multiple
+                accept=".jpg,.jpeg,image/jpeg"
+                className="d-none"
+                onChange={(e) => setFiles(Array.from(e.target.files || []))}
+              />
+            </label>
 
-        <p className="text-center text-gray-600 mb-6">
-          JPG resimlerinizi tek bir PDF dosyasında birleştirin
-        </p>
+            {/* SEÇİLEN DOSYALARIN LİSTESİ */}
+            {files.length > 0 && (
+              <div className="alert alert-info mt-4 rounded-3 p-3">
+                <div className="fw-bold mb-2 text-dark small text-uppercase">
+                  📂 {files.length} Dosya Seçildi:
+                </div>
+                <ul className="list-unstyled m-0 overflow-auto text-muted small" style={{ maxHeight: "120px" }}>
+                  {Array.from(files).map((file, index) => (
+                    <li key={index} className="py-1 border-bottom border-light text-truncate">
+                      <strong>{index + 1}.</strong> {file.name} <span className="text-muted opacity-75">({(file.size / 1024).toFixed(1)} KB)</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-        {/* DOSYA SEÇME */}
-        <label className="flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-10 cursor-pointer hover:border-indigo-500 transition">
-          <span className="text-lg font-medium text-gray-700 mb-2">
-            JPG dosyalarını yükle
-          </span>
-          <span className="text-sm text-gray-500">
-            (.jpg veya .jpeg)
-          </span>
-          <input
-            type="file"
-            multiple
-            accept=".jpg,.jpeg,image/jpeg"
-            className="hidden"
-            onChange={(e) =>
-              setFiles(Array.from(e.target.files || []))
-            }
-          />
-        </label>
+            {/* DÖNÜŞTÜR BUTONU */}
+            <button
+              onClick={handleConvert}
+              disabled={loading || files.length === 0}
+              className={`btn btn-lg w-100 mt-4 py-3 rounded-3 fw-bold text-white shadow-sm ${
+                loading || files.length === 0 ? "btn-secondary disabled" : "btn-info"
+              }`}
+            >
+              {loading ? "Dönüştürülüyor..." : "PDF Oluştur ve İndir"}
+            </button>
 
-        {files.length > 0 && (
-          <div className="mt-4 text-sm text-gray-600 text-center">
-            {files.length} dosya seçildi
-            <ul className="mt-2 text-xs text-gray-500 max-h-20 overflow-y-auto">
-              {Array.from(files).map((file, index) => (
-                <li key={index}>
-                  {index + 1}. {file.name} ({(file.size / 1024).toFixed(1)} KB)
-                </li>
-              ))}
-            </ul>
+            {/* PROGRESS BAR */}
+            {loading && (
+              <div className="mt-4 pt-2">
+                <div className="progress rounded-pill" style={{ height: "14px" }}>
+                  <div
+                    className="progress-bar progress-bar-striped progress-bar-animated bg-info"
+                    role="progressbar"
+                    style={{ width: `${progress}%`, transition: "width 0.2s ease" }}
+                  ></div>
+                </div>
+                <div className="text-center small fw-bold text-info mt-2">
+                  %{progress} İŞLENİYOR
+                </div>
+              </div>
+            )}
+
           </div>
-        )}
-
-        {/* DÖNÜŞTÜR BUTONU */}
-        <button
-          onClick={handleConvert}
-          disabled={loading}
-          className="w-full mt-6 py-4 rounded-2xl text-white font-semibold bg-linear-to-r from-purple-500 to-purple-600 shadow-lg disabled:opacity-50 hover:shadow-xl transition"
-        >
-          {loading ? "Dönüştürülüyor..." : "PDF Oluştur"}
-        </button>
-
-        {/* PROGRESS BAR */}
-        {loading && (
-          <div className="mt-6">
-            <div className="w-full bg-gray-200 rounded-full h-4">
-              <div
-                className="bg-indigo-600 h-4 rounded-full transition-all duration-200"
-                style={{ width: `${progress}%` }}
-              ></div>
-            </div>
-            <div className="text-center text-sm mt-2">
-              %{progress}
-            </div>
-          </div>
-        )}
-
+        </div>
       </div>
     </div>
   )

@@ -1,5 +1,3 @@
-// dosyasistemi\app\word-to-pdf\page.tsx
-
 "use client";
 import { useState, useRef } from "react";
 
@@ -87,64 +85,73 @@ export default function WordToPdfPage() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] mt-8 px-4 font-sans">
-      <div className="w-full max-w-2xl bg-white shadow-2xl rounded-3xl p-10 border border-gray-100">
-        <h1 className="text-3xl font-bold text-center mb-6">📄 Word → PDF Dönüştürücü</h1>
-        <p className="text-center text-gray-500 mb-8">
-          Word belgelerinizi PDF formatına çevirin
-        </p>
+    <div className="container py-5 font-sans">
+      <div className="row justify-content-center">
+        <div className="col-12 col-md-10 col-lg-8">
+          <div className="card shadow-lg border-0 rounded-4 p-4 p-sm-5 bg-white">
+            <h1 className="text-center fw-bold fs-2 mb-2">📄 Word → PDF Dönüştürücü</h1>
+            <p className="text-center text-muted mb-4 pb-2">
+              Word belgelerinizi PDF formatına çevirin
+            </p>
 
-        <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-2xl p-12 cursor-pointer hover:border-blue-500 hover:bg-blue-50/30 transition-all group">
-          <div className="bg-blue-100 p-4 rounded-full mb-4 group-hover:scale-110 transition-transform">
-            <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-            </svg>
+            {/* Sürükle Bırak / Yükleme Alanı */}
+            <label 
+              className="d-flex flex-column align-items-center justify-content-center border border-2 border-dashed rounded-4 p-5 cursor-pointer bg-light border-secondary border-opacity-25"
+              style={{ cursor: "pointer" }}
+            >
+              <div className="bg-primary bg-opacity-10 text-primary rounded-circle p-3 mb-3">
+                <svg className="bi" width="32" height="32" fill="currentColor" viewBox="0 0 16 16">
+                  <path fillRule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v11.5a.5.5 0 0 1-1 0V2.5A.5.5 0 0 1 8 2Zm-4 4a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 6Z"/>
+                </svg>
+              </div>
+              <span className="fs-5 fw-semibold text-dark">Word dosyasını yükle</span>
+              <span className="text-muted small mt-1">.doc veya .docx formatında</span>
+              <input 
+                type="file" 
+                accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" 
+                className="d-none" 
+                onChange={(e) => setFiles(Array.from(e.target.files || []))} 
+              />
+            </label>
+
+            {/* Dosya Bilgisi Gösterimi */}
+            {files.length > 0 && (
+              <div className="alert alert-primary mt-4 d-flex justify-content-center align-items-center gap-2 m-0 py-2 rounded-3">
+                <span className="text-truncate fw-medium" style={{ maxWidth: "250px" }}>{files[0].name}</span>
+                <span className="small">({(files[0].size / 1024).toFixed(1)} KB)</span>
+              </div>
+            )}
+
+            {/* Dönüştürme Butonu */}
+            <button
+              onClick={handleConvert}
+              disabled={!files.length || loading}
+              className={`btn btn-lg w-full mt-4 py-3 rounded-3 fw-bold text-white shadow-sm ${
+                !files.length || loading ? "btn-secondary disabled" : "btn-primary"
+              }`}
+            >
+              {loading ? "İşlem yapılıyor..." : "PDF Olarak İndir"}
+            </button>
+
+            {/* Yükleme / İlerleme Çubuğu (Progress Bar) */}
+            {loading && (
+              <div className="mt-4 pt-2">
+                <div className="progress rounded-pill" style={{ height: "14px" }}>
+                  <div
+                    className="progress-bar progress-bar-striped progress-bar-animated bg-primary"
+                    role="progressbar"
+                    style={{ width: `${progress}%`, transition: "width 0.5s ease" }}
+                  ></div>
+                </div>
+                <div className="d-flex justify-content-between align-items-center mt-2 small fw-bold text-uppercase">
+                  <span className="text-primary text-opacity-75">{status}</span>
+                  <span className="badge bg-light text-dark border">%{Math.floor(progress)}</span>
+                </div>
+              </div>
+            )}
           </div>
-          <span className="text-lg font-medium text-gray-700">Word dosyasını yükle</span>
-          <span className="text-sm text-gray-400 mt-1">.doc veya .docx formatında</span>
-          <input 
-            type="file" 
-            accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" 
-            className="hidden" 
-            onChange={(e) => setFiles(Array.from(e.target.files || []))} 
-          />
-        </label>
-
-        {files.length > 0 && (
-          <div className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-blue-700 bg-blue-50 py-2 rounded-lg">
-            <span className="truncate max-w-62.5">{files[0].name}</span>
-            <span>({(files[0].size / 1024).toFixed(1)} KB)</span>
-          </div>
-        )}
-
-        <button
-          onClick={handleConvert}
-          disabled={!files.length || loading}
-          className={`w-full mt-8 py-4 rounded-xl text-white font-bold transition-all shadow-lg active:scale-[0.98] ${
-            !files.length || loading
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-blue-600 hover:bg-blue-700"
-          }`}
-        >
-          {loading ? "İşlem yapılıyor..." : "PDF Olarak İndir"}
-        </button>
-
-        {loading && (
-          <div className="mt-8 space-y-3">
-            <div className="w-full bg-gray-100 rounded-full h-3.5 overflow-hidden border border-gray-50">
-              <div
-                className="bg-blue-500 h-full transition-all duration-500 ease-linear shadow-[0_0_10px_rgba(59,130,246,0.4)]"
-                style={{ width: `${progress}%` }}
-              ></div>
-            </div>
-            <div className="flex justify-between items-center text-xs font-bold uppercase tracking-wider">
-              <span className="text-blue-600 animate-pulse">{status}</span>
-              <span className="text-gray-500 bg-gray-100 px-2 py-1 rounded">%{Math.floor(progress)}</span>
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );
 }
-

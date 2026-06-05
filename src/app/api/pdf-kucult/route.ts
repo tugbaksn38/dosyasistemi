@@ -50,8 +50,11 @@ export async function POST(request: NextRequest) {
         'Content-Disposition': `attachment; filename="kucultulmus-${file.name}"`,
         'X-Eski-Boyut': `${eskiBoyutMB} MB`,
         'X-Yeni-Boyut': `${yeniBoyutMB} MB`,
-        // Türkçe karakter sorununu çözmek için:
-        'X-Tasarruf': encodeURIComponent(`%${tasarruf} daha küçük`)
+        'X-Tasarruf': encodeURIComponent(`%${tasarruf} daha küçük`),
+        
+        // KRİTİK BOOTSTRAP/CLIENT UYUMU:
+        // Tarayıcının XMLHttpRequest (XHR) veya fetch ile bu özel header'ları okuyabilmesi için izin veriyoruz.
+        'Access-Control-Expose-Headers': 'X-Eski-Boyut, X-Yeni-Boyut, X-Tasarruf, Content-Disposition'
       }
     });
 
@@ -60,7 +63,6 @@ export async function POST(request: NextRequest) {
   } catch (error: unknown) {
     console.error('API hatası:', error);
     
-    // TypeScript için error tipini kontrol et
     const errorMessage = error instanceof Error 
       ? error.message 
       : 'PDF sıkıştırılamadı';
@@ -71,7 +73,6 @@ export async function POST(request: NextRequest) {
     );
   }
 }
-
 
 /*
 import { NextRequest, NextResponse } from 'next/server';
